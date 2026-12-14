@@ -6,7 +6,7 @@ namespace AbiModel
 /-!
 # The strict decoder
 
-`decStrict` follows solcore-rs's calldata decoder (`f11d56f`) step by step, at
+`decStrict` follows solcore-rs's calldata decoder (`7d81b8d`) step by step, at
 the byte level, including where it reverts. It is the decoder the dispatcher
 runs on a public method's arguments (`std/dispatch.sol`, `do_exec`), built from:
 

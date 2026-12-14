@@ -6,7 +6,7 @@ import AbiModel.Sig
 Which model types solcore-rs accepts as the type of a public method's
 parameter (and return value), and the signature it hashes into the selector
 (`hir-ty/src/contract/abi.rs`, `signature_type_string` and `abi_type_of`, at
-`f11d56f`). The encoding and decoding theorems hold for every `Ty`; this is the
+`7d81b8d`). The encoding and decoding theorems hold for every `Ty`; this is the
 fragment where they describe a contract's calldata and return data.
 
 - `uint256` and `bool`; arrays only as `memory<DynArray<uint256>>` (the std's

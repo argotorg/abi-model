@@ -439,7 +439,7 @@ the generated source is well typed by construction.
 
 ### Agreement with solcore-rs
 
-At the pinned solcore-rs (`f11d56f`) all cases agree, encoding and echo: the
+At the pinned solcore-rs (`7d81b8d`) all cases agree, encoding and echo: the
 28 fixed cases (15 with an echo call), and the random runs with seeds 7
 (N = 100), 2 (N = 150) and 11 (N = 150, depth 4), 260 of whose 400 cases have
 an echo call.

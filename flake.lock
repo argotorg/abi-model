@@ -65,11 +65,11 @@
     "solcore-rs": {
       "flake": false,
       "locked": {
-        "lastModified": 1793756161,
-        "narHash": "sha256-jW/RXXNtA2WYJ6vTgxXQOLfskvMJQ9ntD7ElohFVioI=",
+        "lastModified": 1796113148,
+        "narHash": "sha256-pApglH/Hs3Y0zRr9p+KK4kAHLQuiDnZK/GG9FhSa01Y=",
         "owner": "argotorg",
         "repo": "solcore-rs",
-        "rev": "f11d56fd9763e6e2ce30c3415ea3629ef95d5877",
+        "rev": "7d81b8d4e3f429971c996e6234d07a2835705949",
         "type": "github"
       },
       "original": {
