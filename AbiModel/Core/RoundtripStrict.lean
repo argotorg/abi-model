@@ -1,5 +1,5 @@
-import AbiModel.Roundtrip
-import AbiModel.DecodeStrict
+import AbiModel.Core.Roundtrip
+import AbiModel.Core.DecodeStrict
 
 /-!
 # The strict decoder accepts the canonical encoding
@@ -15,7 +15,7 @@ byte-scale `annHead 32` / `annTail 32` (offsets in bytes), and positions are
 `32 ×` word indices.
 -/
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-! ### Byte-scale heads and tails -/
 
@@ -959,4 +959,4 @@ theorem decoders_agree (t : Ty) (v : Value t) (hfit : Fits t v)
   have hs := decStrict_encodeBytes t v hfit hlen
   ⟨decode_encode_fits t v hfit (by omega), hs, decStrict_refines hs⟩
 
-end AbiModel
+end AbiModel.Core

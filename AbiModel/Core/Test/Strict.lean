@@ -1,13 +1,13 @@
-import AbiModel.DecodeStrict
-import AbiModel.Check
+import AbiModel.Core.DecodeStrict
+import AbiModel.Core.Test.Check
 
 /-!
 Checks of the strict decoder `decStrict`, on canonical input and on the inputs
 solcore-rs rejects or accepts although they are not canonical. Enum cases
-evaluate tags (the FFI), hence this file lives in `AbiTest`.
+evaluate tags (the FFI, natively compiled).
 -/
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-- `decStrict` on `I` succeeds with a value whose encoding is `expected`. -/
 def okWith (t : Ty) (I : Input) (expected : Wire) : Bool :=
@@ -115,4 +115,4 @@ def laxGives (t : Ty) (I : Input) (expected : Wire) : Bool :=
 #guard laxGives SD3 (.ofWire (encodeBytes SD3 (.inr (.inl [8, 9]))))
   (encodeBytes SD3 (.inr (.inl [8, 9])))
 
-end AbiModel
+end AbiModel.Core

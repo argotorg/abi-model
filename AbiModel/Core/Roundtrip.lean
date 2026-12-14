@@ -1,6 +1,6 @@
-import AbiModel.Decode
+import AbiModel.Core.Decode
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-!
 `Ty` is mutually inductive with `Ctors`, so the lemmas below recurse on the type
@@ -428,7 +428,7 @@ end
 
 /-- Retraction (T1) for the static fragment: decoding a canonical encoding
     recovers the value. Dynamic arrays are validated by the machine-checked
-    round-trip battery in `AbiModel/Sanity.lean`. -/
+    round-trip battery in `AbiModel/Core/Test/Sanity.lean`. -/
 theorem decode_encode_static (t : Ty) (hst : isStatic t = true) (v : Value t)
     (hfit : Fits t v) : decode t (encode t v) = v := by
   have hnil : encTail t v = [] := encTail_nil_of_static t v hst
@@ -868,4 +868,4 @@ theorem decode_encode_dynamic : ∀ (t : Ty), isStatic t = false → ∀ (v : Va
   | .enum _ _ _ => fun _ v hfit hlen => decode_encode_fits _ v hfit hlen
   termination_by t => sizeOf t
 
-end AbiModel
+end AbiModel.Core

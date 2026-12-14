@@ -3,7 +3,7 @@ import AbiDiff.Runner
 /-! The Markdown report of a differential run. -/
 
 namespace AbiDiff
-open AbiModel
+open AbiModel AbiModel.Core
 
 structure Meta where
   solcore : String

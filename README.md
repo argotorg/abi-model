@@ -15,7 +15,7 @@ project has two parts:
 
 ## What it models
 
-The type universe (`AbiModel/Ty.lean`) is the algebraic core of the ABI plus
+The type universe (`AbiModel/Core/Ty.lean`) is the algebraic core of the ABI plus
 dynamic arrays:
 
 - products are right-nested `pair`s;
@@ -24,14 +24,14 @@ dynamic arrays:
 - a derived **multi-constructor enum** `enum n₀ t₀ cs` (solcore-rs
   `derived_abi.rs`), static exactly when its SOP rep `sum<t₀, sum<t₁, …>>` is,
   but with a *single* tag word `keccak256("Name(argSigs)")` (computed by the FFI
-  `keccak256`, signatures in `AbiModel/Sig.lean`) and a flat layout: one tag
+  `keccak256`, signatures in `AbiModel/Core/Sig.lean`) and a flat layout: one tag
   word and the widest payload head, `1 + max(h₀, h₁, …)`, where the rep would
   nest one tag word per level;
 - `tup` is the ABITuple grouping wrapper;
 - **`array a` is a dynamic array** of `a` (element type may itself be dynamic);
 - atoms `word`, `bool`, and `unit`.
 
-Values are given by a dependent `Value : Ty → Type` (`AbiModel/Val.lean`).
+Values are given by a dependent `Value : Ty → Type` (`AbiModel/Core/Val.lean`).
 
 Encoding is **head/tail canonical**, aligned with the std `ABIEncode.encodeInto`:
 `encode t v = encHead t v (headWords t) ++ encTail t v`.
@@ -45,7 +45,7 @@ Encoding is **head/tail canonical**, aligned with the std `ABIEncode.encodeInto`
   `elemWords`): a product element uses `ABITuple`'s layout, inline when static
   and a single offset word when dynamic, so `(uint256, uint256[])[]` has one
   offset per element, as `calldata<array<(uint256, uint256[])>>` expects
-  (checked on the EVM; the wire is a `#guard` in `AbiModel/Sanity.lean`).
+  (checked on the EVM; the wire is a `#guard` in `AbiModel/Core/Test/Sanity.lean`).
 - A static `sum` writes `[tag | branch]`, padded to the widest branch. A static
   enum writes `[tag | payload]`, padded to the widest payload.
 - A dynamic `sum` puts the same padded `[tag | branch head]` block in the tail,
@@ -54,18 +54,18 @@ Encoding is **head/tail canonical**, aligned with the std `ABIEncode.encodeInto`
   offset 32).
 
 Offsets are **word-indexed** in `encode`; the std's byte offset is `32 ×` this.
-`AbiModel/EncodeAnn.lean` gives the byte-level wire (`encodeBytes`) and proves it
+`AbiModel/Core/EncodeAnn.lean` gives the byte-level wire (`encodeBytes`) and proves it
 equal to `encode` at unit scale (`encodeAnn_one`), and the wire with every offset
 word `× 32` at byte scale (`encodeBytes_eq`, `encodeBytes_length`).
 
-The decoder (`AbiModel/Decode.lean`) is base-relative (it follows offsets),
+The decoder (`AbiModel/Core/Decode.lean`) is base-relative (it follows offsets),
 total (out-of-bounds reads give `0`) and **lenient**: as in solcore-rs, a `sum`
 tag `0` means `inl` and any other value `inr`, but where solcore-rs reverts
 (truncated input, a `bool` word above `1`, an unknown enum tag) it returns a
 value. It is an abstraction of solcore-rs's decoder that agrees with it on
 canonical input.
 
-The **strict decoder** `decStrict` (`AbiModel/DecodeStrict.lean`) follows
+The **strict decoder** `decStrict` (`AbiModel/Core/DecodeStrict.lean`) follows
 solcore-rs's calldata decoder step by step, at the byte level. It reads through
 a bounded reader (any read or advance past `calldatasize` is
 `ABIInputTruncated`, `0x08638556`), checks that the head fits before decoding
@@ -73,7 +73,7 @@ a bounded reader (any read or advance past `calldatasize` is
 (`absurd`, an empty revert) and array lengths whose byte size would wrap. It
 accepts what solcore-rs accepts: offsets are arbitrary (non-canonical,
 unaligned, shared), padding and trailing bytes are not checked, and any nonzero
-`sum` tag is `inr`. Its `#guard`s are in `AbiTest/Strict.lean`; it is the oracle
+`sum` tag is `inr`. Its `#guard`s are in `AbiModel/Core/Test/Strict.lean`; it is the oracle
 of the mutated-calldata calls of the differential test, and
 `decStrict_encodeBytes` proves that it accepts every canonical encoding.
 
@@ -95,7 +95,7 @@ from solcore-rs in three places (compared at `b1161992`):
 
 ## The theorems and the checks
 
-`AbiModel/Roundtrip.lean` proves the retraction law (T1) — decoding a canonical
+`AbiModel/Core/Roundtrip.lean` proves the retraction law (T1) — decoding a canonical
 encoding recovers the value — for **every type**, static and dynamic (arrays,
 dynamic sums, tuples and enums, with the offset indirection), in the
 base-relative model:
@@ -126,7 +126,7 @@ needs no tail. Both rest on the structural lemmas `encHead_length`,
 invariant under prepending a prefix and shifting the base). The enum cases go
 through the per-constructor `arm*_of` lemmas.
 
-`AbiModel/RoundtripStrict.lean` proves the same law for the strict, byte-level
+`AbiModel/Core/RoundtripStrict.lean` proves the same law for the strict, byte-level
 decoder: solcore-rs's decoder, run on the byte-level encoding of `v` as a public
 method's arguments, succeeds with `v`. None of its checks fires on canonical
 input (every read is in bounds, every bool word is `0`/`1`, every enum tag is a
@@ -161,7 +161,7 @@ And the re-encoding must fit in a word: offsets in the input may be shared
 can be much larger than the input it came from.
 
 Finally, the strict decoder **refines** the lenient one. `decLax`
-(`AbiModel/DecodeStrict.lean`) is `decode`'s semantics on the byte-level input:
+(`AbiModel/Core/DecodeStrict.lean`) is `decode`'s semantics on the byte-level input:
 total reads, a nonzero bool is `true`, a nonzero sum tag is `inr`, an unknown
 enum tag is the last constructor. Where `decStrict` succeeds, `decLax` returns
 the same value, so `decStrict` is `decLax` with checks added; on canonical
@@ -227,10 +227,10 @@ distinct-tags condition in `Fits`:
 
 ### Concrete checks
 
-`AbiModel/Sanity.lean` complements the theorems with a battery of `#guard`s, each
+`AbiModel/Core/Test/Sanity.lean` complements the theorems with a battery of `#guard`s, each
 of which fails at elaboration unless it holds: round trips on concrete values and
-exact wire layouts. Checks involving enums evaluate tags, i.e. the FFI, so they
-live in the natively compiled `AbiTest` library: `AbiTest/Enum.lean` checks enum
+exact wire layouts. Checks involving enums evaluate tags, i.e. the FFI, which
+needs native code: `AbiModel/Core/Test/Enum.lean` checks enum
 round trips and wires, including the wire of solcore-rs's `rtS2` test and the tags
 and selector from its E2E expectations (`tests/e2e/abi-sum-roundtrip`). `AbiTest/Keccak.lean` checks the
 FFI `keccak256` against OpenSSL known answers. The whole project builds with
@@ -238,26 +238,29 @@ FFI `keccak256` against OpenSSL known answers. The whole project builds with
 
 ## Project layout
 
-| path                       | contents                                                         |
-| -------------------------- | ---------------------------------------------------------------- |
-| `AbiModel/Word.lean`       | `Word := BitVec 256`, `Wire := List Word`                        |
-| `AbiModel/Ty.lean`         | `Ty`/`Ctors` (+ `array`, `enum`), `isStatic`, `headWords`        |
-| `AbiModel/Val.lean`        | `Value : Ty → Type` (dependent; `array a ↦ List`)                |
-| `AbiModel/Sig.lean`        | ABI signature strings (`sigStr`) and enum tags (`ctorTag`)       |
-| `AbiModel/External.lean`   | the external ABI boundary (`isExternal`) and selectors (`extSig`) |
-| `AbiModel/Encode.lean`     | head/tail `encode` with word offsets (`encHead`/`encTail`)       |
-| `AbiModel/EncodeAnn.lean`  | byte-offset encoder with word roles (`encodeBytes`)              |
-| `AbiModel/Decode.lean`     | base-relative `decode` following offsets (`decAt`/`decSeq`)      |
-| `AbiModel/DecodeStrict.lean` | byte-level strict decoder `decStrict`, as solcore-rs's         |
-| `AbiModel/Check.lean`      | `rt`/`wireIs` Boolean checks used by the `#guard`s               |
-| `AbiModel/Roundtrip.lean`  | round-trip theorems (T1), static and dynamic, and their lemmas   |
-| `AbiModel/RoundtripStrict.lean` | `decStrict` accepts the canonical encoding, and is stable (`decStrict_encodeBytes`, `decStrict_stable`) |
-| `AbiModel/Sanity.lean`     | `#guard` round-trip and exact-wire battery                       |
-| `AbiModel/FFI/Keccak.lean` | `keccak256` via FFI (`keccakWord`, `selector`)                   |
-| `c/ffi.c`, `c/sha3/`       | C glue and the vendored SHA3IUF Keccak implementation            |
-| `AbiTest/Keccak.lean`      | Keccak known-answer `#guard`s (`precompileModules`)              |
-| `AbiTest/Enum.lean`        | enum `#guard`s: tags, wires, round trips (`precompileModules`)   |
-| `AbiTest/Strict.lean`      | `decStrict` `#guard`s: canonical input, reverts, accepted input  |
+| path                                  | contents                                                          |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| `AbiModel/Word.lean`                  | `Word := BitVec 256`, `Wire := List Word` (shared)                |
+| `AbiModel/FFI/Keccak.lean`            | `keccak256` via FFI (`keccakWord`, `selector`) (shared)           |
+| `AbiModel/Core.lean`                  | the Core Solidity model (imports `AbiModel/Core/*`)               |
+| `AbiModel/Core/Ty.lean`               | `Ty`/`Ctors` (+ `array`, `enum`), `isStatic`, `headWords`         |
+| `AbiModel/Core/Val.lean`              | `Value : Ty → Type` (dependent; `array a ↦ List`)                 |
+| `AbiModel/Core/Sig.lean`              | ABI signature strings (`sigStr`) and enum tags (`ctorTag`)        |
+| `AbiModel/Core/External.lean`         | the external ABI boundary (`isExternal`) and selectors (`extSig`) |
+| `AbiModel/Core/Encode.lean`           | head/tail `encode` with word offsets (`encHead`/`encTail`)        |
+| `AbiModel/Core/EncodeAnn.lean`        | byte-offset encoder with word roles (`encodeBytes`)               |
+| `AbiModel/Core/Decode.lean`           | base-relative `decode` following offsets (`decAt`/`decSeq`)       |
+| `AbiModel/Core/DecodeStrict.lean`     | byte-level strict decoder `decStrict`, as solcore-rs's            |
+| `AbiModel/Core/Roundtrip.lean`        | round-trip theorems (T1), static and dynamic, and their lemmas    |
+| `AbiModel/Core/RoundtripStrict.lean`  | completeness, stability and refinement of `decStrict`             |
+| `AbiModel/Core/Test.lean`             | the Core model's tests (imports `AbiModel/Core/Test/*`)           |
+| `AbiModel/Core/Test/Check.lean`       | `rt`/`wireIs` Boolean checks used by the `#guard`s                |
+| `AbiModel/Core/Test/Sanity.lean`      | `#guard` round-trip and exact-wire battery                        |
+| `AbiModel/Core/Test/Enum.lean`        | enum `#guard`s: tags, wires, round trips                          |
+| `AbiModel/Core/Test/Strict.lean`      | `decStrict` `#guard`s: canonical input, reverts, accepted input   |
+| `AbiModel/Classic/`                   | the Classic Solidity model (planned: `AbiModel/Classic/PLAN.md`)  |
+| `c/ffi.c`, `c/sha3/`                  | C glue and the vendored SHA3IUF Keccak implementation             |
+| `AbiTest/Keccak.lean`                 | Keccak known-answer `#guard`s                                     |
 | `AbiDiff/Solc.lean`        | renders cases as a solcore-rs contract with E2E directives      |
 | `AbiDiff/Cases.lean`       | hand-picked cases, one per layout rule                           |
 | `AbiDiff/Gen.lean`         | Plausible generators and shrinkers for random cases              |
@@ -275,18 +278,17 @@ FFI `keccak256` against OpenSSL known answers. The whole project builds with
 C following the approach of EVMYulLean's `EvmYul/FFI`. It is `opaque`, so proofs
 see it as an uninterpreted function. The interpreter cannot call it, so
 `#eval`/`#guard` on it only work in modules built with
-`precompileModules := true`: the `AbiTest` library (`AbiTest/Keccak.lean`) holds
-its known-answer `#guard`s, checked against `openssl dgst -keccak-256`, and the
-enum checks that evaluate tags (`AbiTest/Enum.lean`), and is part of `lake build`.
-`AbiTest` imports `AbiModel.Check` rather than `AbiModel.Sanity`: loading
-`Sanity`'s native code into the elaborator crashes it (exit 139).
+`precompileModules := true`, as both libraries are: `AbiTest`
+(`AbiTest/Keccak.lean`) holds its known-answer `#guard`s, checked against
+`openssl dgst -keccak-256`, and `AbiModel` the enum checks that evaluate tags
+(`AbiModel/Core/Test/Enum.lean`, `AbiModel/Core/Test/Strict.lean`).
 
 Lake targets (`lakefile.lean`):
 
 | target      | kind    | notes                                                           |
 | ----------- | ------- | --------------------------------------------------------------- |
-| `AbiModel`  | library | the model and the theorems                                      |
-| `AbiTest`   | library | `precompileModules := true`, so `#guard`s can call the FFI      |
+| `AbiModel`  | library | the models, their theorems and tests (`precompileModules`)      |
+| `AbiTest`   | library | the FFI's known answers (`precompileModules`)                   |
 | `AbiDiff`   | library | the differential harness                                        |
 | `libabiffi` | C lib   | `c/ffi.c` + `c/sha3/sha3.c`, linked into the targets above      |
 | `abitest`   | exe     | `Main.lean`; also the `lake test` driver                        |
@@ -326,7 +328,7 @@ lake test    # runs abitest (exit code 0 on success)
 ```
 
 `lake build` is itself a test: the theorems are checked, and each `#guard` in
-`AbiModel/Sanity.lean`, `AbiTest/Keccak.lean`, `AbiTest/Enum.lean` and
+`AbiModel/Core/Test/Sanity.lean`, `AbiTest/Keccak.lean`, `AbiModel/Core/Test/Enum.lean` and
 `AbiDiff/Gen.lean` fails the build if it does not hold.
 
 With Nix, the same commands work inside the development shell:
@@ -350,7 +352,7 @@ two solcore-rs methods and the calls that check them against the model:
   bytes unchanged: the dispatcher decodes them and re-encodes the result. This
   checks the decoder on canonical input. It is generated only when solcore-rs
   accepts `T` as a public parameter (`AbiModel.isExternal`,
-  `AbiModel/External.lean`): `uint256`, `bool`, `memory<DynArray<uint256>>`,
+  `AbiModel/Core/External.lean`): `uint256`, `bool`, `memory<DynArray<uint256>>`,
   products of these without `()`, and derived enums (whose payloads may hold
   sums and `()`, but no `ABITuple`). Sums, `ABITuple` and `()` are rejected by
   its dispatch ABI. The selector signature is the one solcore-rs derives

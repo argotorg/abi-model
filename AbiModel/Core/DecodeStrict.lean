@@ -1,7 +1,7 @@
-import AbiModel.EncodeAnn
-import AbiModel.Decode
+import AbiModel.Core.EncodeAnn
+import AbiModel.Core.Decode
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-!
 # The strict decoder
@@ -172,7 +172,7 @@ def decStrict (t : Ty) (I : Input) : Dec (Value t) :=
 
 /-! ## The lenient decoder at the byte level
 
-`decLax` is `decode` (`AbiModel/Decode.lean`) on the same byte-level input as
+`decLax` is `decode` (`AbiModel/Core/Decode.lean`) on the same byte-level input as
 `decStrict`: it follows offsets in bytes, reads are total (`Input.wordAt`, zero
 past the words), and it never fails: a nonzero bool word is `true`, a nonzero
 sum tag is `inr`, and an unknown enum tag selects the last constructor.
@@ -222,4 +222,4 @@ def decSeqLax : (a : Ty) → Input → Nat → Nat → Nat → List (Value a)
 
 end
 
-end AbiModel
+end AbiModel.Core

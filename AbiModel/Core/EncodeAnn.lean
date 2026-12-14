@@ -1,6 +1,6 @@
-import AbiModel.Encode
+import AbiModel.Core.Encode
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-- What a word of the encoding stands for. Only used to explain divergences in
     the differential-test report; it carries no semantic weight. -/
@@ -121,9 +121,9 @@ def encodeAnn (sc : Nat) (t : Ty) (v : Value t) : List Cell :=
 /-- The byte-level wire (offsets in bytes), as solcore-rs's `abi_encode` lays it out. -/
 def encodeBytes (t : Ty) (v : Value t) : Wire := (encodeAnn 32 t v).map (·.val)
 
-end AbiModel
+end AbiModel.Core
 
-namespace AbiModel
+namespace AbiModel.Core
 
 mutual
 
@@ -410,4 +410,4 @@ theorem encodeBytes_eq (t : Ty) (v : Value t) :
   simp only [Function.comp, Cell.scale]
   split <;> rfl
 
-end AbiModel
+end AbiModel.Core

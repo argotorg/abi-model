@@ -1,6 +1,6 @@
-import AbiModel.Encode
+import AbiModel.Core.Encode
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-- Read the word at absolute index `i` (0 past the end). The std reverts on
     out-of-bounds; here reads are total, which keeps the lenient decoder total. -/
@@ -99,4 +99,4 @@ def decode (t : Ty) (w : Wire) : Value t := decAt t w 0 0
     since reads are total. -/
 def decodeAll (t : Ty) (w : Wire) : Option (Value t) := some (decode t w)
 
-end AbiModel
+end AbiModel.Core

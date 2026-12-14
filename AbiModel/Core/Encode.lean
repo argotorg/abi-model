@@ -1,7 +1,7 @@
-import AbiModel.Val
-import AbiModel.Sig
+import AbiModel.Core.Val
+import AbiModel.Core.Sig
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-- A `Nat` offset, as a 256-bit word. In the std the offset is in bytes; here it
     is in words (bytes = 32 × this). -/
@@ -165,4 +165,4 @@ def test2_array_ty : Ty := Ty.array (Ty.array Ty.word)
 def test2_array_val : Value test2_array_ty :=[[natW 0, natW 4, natW 8], [natW 1, natW 5], [natW 2, natW 6]]
 #eval encode test2_array_ty test2_array_val
 
-end AbiModel
+end AbiModel.Core

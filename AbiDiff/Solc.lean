@@ -1,7 +1,7 @@
 import Lean.Data.Json
-import AbiModel.EncodeAnn
-import AbiModel.DecodeStrict
-import AbiModel.External
+import AbiModel.Core.EncodeAnn
+import AbiModel.Core.DecodeStrict
+import AbiModel.Core.External
 import AbiModel.FFI.Keccak
 
 /-!
@@ -14,7 +14,7 @@ the type is `supported` (i.e. the std library has the ABI instances for it).
 -/
 
 namespace AbiDiff
-open AbiModel
+open AbiModel AbiModel.Core
 
 structure Case where
   t : Ty
@@ -269,7 +269,7 @@ checks the decoder: it must return the calldata's argument bytes unchanged.
 -/
 
 /-- The selector signature of a parameter type, or `none` when solcore-rs's
-    dispatch rejects the type (`AbiModel.isExternal`, `AbiModel.extSig`). -/
+    dispatch rejects the type (`AbiModel.Core.isExternal`, `AbiModel.Core.extSig`). -/
 def paramSig (t : Ty) : Option String := if isExternal t then some (extSig t) else none
 
 /-- Whether the case also checks the decoder through an `echo` method. -/

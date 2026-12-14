@@ -1,6 +1,6 @@
-import AbiModel.Ty
+import AbiModel.Core.Ty
 
-namespace AbiModel
+namespace AbiModel.Core
 
 mutual
 
@@ -22,4 +22,4 @@ mutual
 
 end
 
-end AbiModel
+end AbiModel.Core

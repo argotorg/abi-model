@@ -3,7 +3,7 @@ import AbiDiff.Solc
 /-! Hand-picked cases covering each layout rule of the model. -/
 
 namespace AbiDiff
-open AbiModel
+open AbiModel AbiModel.Core
 
 def fixedCases : List Case := [
   -- static

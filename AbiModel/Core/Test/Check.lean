@@ -1,13 +1,10 @@
-import AbiModel.Decode
+import AbiModel.Core.Decode
 
 /-!
-Boolean checks used by the `#guard` batteries (`AbiModel/Sanity.lean`,
-`AbiTest/Enum.lean`). Kept free of `#guard`s so that the natively compiled
-`AbiTest` library can import it: loading `Sanity`'s native code crashes the
-elaborator.
+Boolean checks used by the `#guard` batteries (`Sanity`, `Enum`, `Strict`).
 -/
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-- Wire-level round-trip check: re-encoding the decode of an encoding reproduces
     the wire. `#guard` fails at elaboration if the Bool is false, so each line is a
@@ -18,4 +15,4 @@ def rt (t : Ty) (v : Value t) : Bool := encode t (decode t (encode t v)) == enco
 def wireIs (t : Ty) (v : Value t) (expected : List Nat) : Bool :=
   (encode t v).map (·.toNat) == expected
 
-end AbiModel
+end AbiModel.Core

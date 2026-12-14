@@ -1,6 +1,6 @@
 import AbiModel.Word
 
-namespace AbiModel
+namespace AbiModel.Core
 
 mutual
 
@@ -94,4 +94,4 @@ def elemWords : Ty → Nat
   | .pair a b => if isStatic a && isStatic b then headWords a + headWords b else 1
   | t => headWords t
 
-end AbiModel
+end AbiModel.Core

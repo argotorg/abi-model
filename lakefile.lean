@@ -26,12 +26,16 @@ extern_lib libabiffi pkg := do
   let ffiO ← ffi.o.fetch
   buildStaticLib (pkg.staticLibDir / nameToStaticLib "abiffi") #[sha3O, ffiO]
 
+/-- The models and their tests. `precompileModules` compiles the modules to
+    native code and loads the package's `extern_lib` into the elaborator, so
+    that `#guard`s can evaluate FFI functions (the enum tags' `keccak256`),
+    which the interpreter cannot otherwise call. -/
 @[default_target]
-lean_lib AbiModel
+lean_lib AbiModel where
+  precompileModules := true
+  globs := #[.andSubmodules `AbiModel]
 
-/-- Tests that evaluate FFI functions in `#guard`s. `precompileModules` compiles
-    these modules to native code and loads the package's `extern_lib` into the
-    elaborator, which the interpreter cannot otherwise call. -/
+/-- Known-answer tests of the FFI `keccak256`. -/
 @[default_target]
 lean_lib AbiTest where
   precompileModules := true

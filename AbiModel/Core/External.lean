@@ -1,4 +1,4 @@
-import AbiModel.Sig
+import AbiModel.Core.Sig
 
 /-!
 # The external ABI boundary
@@ -22,7 +22,7 @@ is the model's `sigStr`, e.g. `enum E { A(uint256), B(bool, uint256), C }` as
 `sum(uint256,sum(bool,uint256,))`.
 -/
 
-namespace AbiModel
+namespace AbiModel.Core
 
 mutual
 
@@ -83,4 +83,4 @@ def extSelector (name : String) (t : Ty) : BitVec 32 := FFI.selector s!"{name}({
   "sum(sum(uint256,bool),sum(uint256,))"
 #guard !isExternal (.enum "A" (.tup .word) (.last "B" .word))
 
-end AbiModel
+end AbiModel.Core

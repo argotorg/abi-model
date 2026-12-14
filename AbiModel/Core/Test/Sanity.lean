@@ -1,7 +1,7 @@
-import AbiModel.Check
-import AbiModel.EncodeAnn
+import AbiModel.Core.Test.Check
+import AbiModel.Core.EncodeAnn
 
-namespace AbiModel
+namespace AbiModel.Core
 
 -- array of static words
 #guard rt (.array .word) ([10,20,30] : List Word)
@@ -57,12 +57,12 @@ namespace AbiModel
 #guard rt (.pair .word (.sum .word (.array .word)))
           ((9, Sum.inr [1, 2]) : Word × (Word ⊕ List Word))
 
--- Enum checks evaluate constructor tags, i.e. the FFI `keccak256`, so they live in
--- the natively compiled `AbiTest` library: see `AbiTest/Enum.lean`.
+-- Enum checks, which evaluate constructor tags (the FFI `keccak256`), are in
+-- `AbiModel/Core/Test/Enum.lean`.
 
-end AbiModel
+end AbiModel.Core
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-- Byte-level wire (offsets × 32), as `abi_encode` returns it. -/
 def bytesIs (t : Ty) (v : Value t) (expected : List Nat) : Bool :=
@@ -88,4 +88,4 @@ def bytesIs (t : Ty) (v : Value t) (expected : List Nat) : Bool :=
 #guard bytesIs test1_dyn_sum_ty test1_dyn_sum_val
   [0x20, 0, 0x40, 3, 0x60, 0xc0, 0x120, 2, 0, 4, 2, 1, 5, 2, 2, 6]
 
-end AbiModel
+end AbiModel.Core

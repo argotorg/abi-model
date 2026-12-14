@@ -1,13 +1,13 @@
-import AbiModel.Check
-import AbiModel.EncodeAnn
+import AbiModel.Core.Test.Check
+import AbiModel.Core.EncodeAnn
 
 /-!
 Enum checks. Constructor tags are `keccak256("Name(argSigs)")` computed by the FFI
-`keccak256`, which only runs as native code, so these `#guard`s live in the
-`AbiTest` library (built with `precompileModules := true`, like `AbiTest/Keccak.lean`).
+`keccak256`, which only runs as native code: the `AbiModel` library is built with
+`precompileModules := true`, as `AbiTest` is for `AbiTest/Keccak.lean`.
 -/
 
-namespace AbiModel
+namespace AbiModel.Core
 
 -- tags from solcore-rs's `tests/e2e/abi-sum-roundtrip`
 #guard ctorTag "L" .word = 0x9579c5ddf61e49d0bf336001c25c13f5689ee1abeee1a378b6bef308961641ec#256
@@ -83,4 +83,4 @@ abbrev Opt : Ty := .enum "None" .unit (.last "Some" .word)
 #guard (encodeAnn 32 E3 (Sum.inl 7)).map (·.role) = [.tag, .data, .pad]
 #guard (encodeAnn 32 Opt (Sum.inl ())).map (·.role) = [.tag, .pad]
 
-end AbiModel
+end AbiModel.Core

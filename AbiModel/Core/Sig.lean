@@ -1,7 +1,7 @@
-import AbiModel.Ty
+import AbiModel.Core.Ty
 import AbiModel.FFI.Keccak
 
-namespace AbiModel
+namespace AbiModel.Core
 
 /-!
 ABI signature strings, aligned with the `SigString` instances of solcore-rs's
@@ -36,7 +36,7 @@ end
 /-- Wire tag of the enum constructor `name` with payload (rep) `t`, via the FFI
     `keccak256` (`AbiModel/FFI/Keccak.lean`). The FFI function is `opaque`, so
     proofs treat tags as uninterpreted words (see `Fits` in `Roundtrip.lean`), and
-    evaluating a tag needs native code (tests: `AbiTest/Enum.lean`). -/
+    evaluating a tag needs native code (tests: `AbiModel/Core/Test/Enum.lean`). -/
 def ctorTag (name : String) (t : Ty) : Word :=
   FFI.keccakString (name ++ "(" ++ sigStr t ++ ")")
 
@@ -45,4 +45,4 @@ def tagsC : Ctors → List Word
   | .last m u => [ctorTag m u]
   | .cons m u cs => ctorTag m u :: tagsC cs
 
-end AbiModel
+end AbiModel.Core

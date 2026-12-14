@@ -1,12 +1,12 @@
 import AbiModel
-import AbiModel.Sanity  -- machine-checked #guard battery (round trips, exact wires)
-import AbiTest          -- FFI keccak known answers and enum checks (native #guards)
+import AbiModel.Core.Test   -- the Core model's #guards (round trips, wires, enums, decStrict)
+import AbiTest          -- FFI keccak known answers (native #guards)
 
-open AbiModel
+open AbiModel AbiModel.Core
 
 /-- Wire-level round-trip: re-encoding the decode of an encoding reproduces the
     wire (`Wire = List Word` has `BEq`). Complements the round-trip theorems in
-    `AbiModel/Roundtrip.lean` and the `Sanity` `#guard` battery. -/
+    `AbiModel/Core/Roundtrip.lean` and the `Sanity` `#guard` battery. -/
 def check (t : Ty) (v : Value t) : Bool := encode t (decode t (encode t v)) == encode t v
 
 def main : IO UInt32 := do
@@ -22,13 +22,13 @@ def main : IO UInt32 := do
     check D3 (Sum.inr (Sum.inl [8, 9]))
   ].all id
   IO.println "abi-model (binary inl/inr sums; keccak-tagged enums; dynamic arrays via head/tail word offsets)"
-  IO.println "  round-trip theorems (no sorry), in AbiModel/Roundtrip.lean:"
+  IO.println "  round-trip theorems (no sorry), in AbiModel/Core/Roundtrip.lean:"
   IO.println "    decode_encode_static  : static types"
   IO.println "    decode_encode_fits    : all types, encoding length < 2^256"
   IO.println "    decode_encode_dynamic : dynamic types, encoding length < 2^256"
   IO.println "    (enum tags via the opaque FFI keccak256; distinct tags assumed in `Fits`)"
-  IO.println "  #guard battery (round trips, exact wires): AbiModel/Sanity.lean"
-  IO.println "  enum #guards (solcore's tags and rtS2 wire): AbiTest/Enum.lean"
+  IO.println "  #guard battery (round trips, exact wires): AbiModel/Core/Test/Sanity.lean"
+  IO.println "  enum #guards (solcore's tags and rtS2 wire): AbiModel/Core/Test/Enum.lean"
   IO.println "  keccak256 (FFI, OpenSSL known answers): AbiTest/Keccak.lean"
   IO.println s!"  sample re-encodes after decode match wire : {ok}"
   return (bif ok then 0 else 1)

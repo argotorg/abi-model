@@ -12,7 +12,7 @@ rendered from it is well typed by construction. Shrinking goes through Plausible
 -/
 
 namespace AbiDiff
-open AbiModel Plausible
+open AbiModel AbiModel.Core Plausible
 
 /-- Types of depth at most `n`, all `supported`. With `payload` (an enum's
     constructor fields) no `ABITuple` occurs (see `solTy`). -/
