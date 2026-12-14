@@ -258,7 +258,14 @@ FFI `keccak256` against OpenSSL known answers. The whole project builds with
 | `AbiModel/Core/Test/Sanity.lean`      | `#guard` round-trip and exact-wire battery                        |
 | `AbiModel/Core/Test/Enum.lean`        | enum `#guard`s: tags, wires, round trips                          |
 | `AbiModel/Core/Test/Strict.lean`      | `decStrict` `#guard`s: canonical input, reverts, accepted input   |
-| `AbiModel/Classic/`                   | the Classic Solidity model (planned: `AbiModel/Classic/PLAN.md`)  |
+| `AbiModel/Classic.lean`               | the Classic Solidity model (imports `AbiModel/Classic/*`)         |
+| `AbiModel/Classic/PLAN.md`            | the plan of the Classic model (C0–C7)                             |
+| `AbiModel/Classic/Ty.lean`            | the spec's ABI types and their ranges (`Ty.wf`)                   |
+| `AbiModel/Classic/Val.lean`           | `Value : Ty → Type`                                               |
+| `AbiModel/Classic/Sig.lean`           | canonical names, selectors, source types (`SolTy.toAbi`)          |
+| `AbiModel/Classic/Encode.lean`        | the spec's `enc` (byte offsets), `isStatic`, `headWords`, lengths |
+| `AbiModel/Classic/Test/Sig.lean`      | `#guard`s: names, ranges, mapping, the spec's selectors           |
+| `AbiModel/Classic/Test/Encode.lean`   | `#guard`s: the spec's example calldata, one check per rule        |
 | `c/ffi.c`, `c/sha3/`                  | C glue and the vendored SHA3IUF Keccak implementation             |
 | `AbiTest/Keccak.lean`                 | Keccak known-answer `#guard`s                                     |
 | `AbiDiff/Solc.lean`        | renders cases as a solcore-rs contract with E2E directives      |

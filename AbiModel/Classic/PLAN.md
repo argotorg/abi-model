@@ -8,7 +8,7 @@ theorems, `#guard`s on the spec's examples, and a differential test against
 solc. It lives in `AbiModel/Classic/` under the namespace `AbiModel.Classic`,
 and shares `AbiModel.Word` and the FFI `keccak256` with the Core model.
 
-## C0. Types and values (`Ty.lean`, `Val.lean`)
+## C0. Types and values (`Ty.lean`, `Val.lean`): done
 
 - `Ty`, mutually with `List Ty` for tuples:
   - elementary: `uint M`, `int M`, `address`, `bool`, `fixed M N`,
@@ -28,7 +28,7 @@ and shares `AbiModel.Word` and the FFI `keccak256` with the Core model.
   `address payable` and contracts to `address`, enums to `uint8`, user-defined
   value types to their underlying type, structs to tuples.
 
-## C1. Signatures and selectors (`Sig.lean`)
+## C1. Signatures and selectors (`Sig.lean`): done
 
 - `canon : Ty → String`: canonical names (`uint ↦ uint256`, `int ↦ int256`,
   `fixed ↦ fixed128x18`, `ufixed ↦ ufixed128x18`), tuples as `(T1,…,Tn)`, no
@@ -37,11 +37,11 @@ and shares `AbiModel.Word` and the FFI `keccak256` with the Core model.
 - `#guard`s on the spec's selectors: `baz` `0xcdcd77c0`, `bar` `0xfce353f6`,
   `sam` `0xa5643bf2`, `f` `0x8be65246`, `g` `0x2289b18c`.
 
-## C2. The encoder (`Encode.lean`)
+## C2. The encoder (`Encode.lean`): done
 
 - `isStatic`, as the spec defines it: `bytes`, `string`, `T[]` are dynamic;
   `T[k]` and tuples are dynamic when an element is.
-- `headSize : Ty → Nat` (in words): 1 for elementary types and for dynamic
+- `headWords : Ty → Nat` (in words): 1 for elementary types and for dynamic
   types; the sum of the members for a static `T[k]` or tuple.
 - `enc : (t : Ty) → Value t → Wire`, word-level with offsets in **bytes**, so
   that it is the spec's `enc` directly:
@@ -54,7 +54,7 @@ and shares `AbiModel.Word` and the FFI `keccak256` with the Core model.
   - `uint<M>`, `address`: big-endian, left-padded with zeros; `int<M>`:
     sign-extended; `bool`: `0`/`1`; `bytes<M>`, `function`: right-padded;
     fixed types: the integer `X × 10^N` as `int256`/`uint256`.
-- First lemmas: the length of a static type's encoding is `32 × headSize`
+- First lemmas: the length of a static type's encoding is `headWords` words
   (it depends on the value only for dynamic types), and the encoding of a
   tuple splits into the heads and the tails.
 - `#guard`s on the spec's examples, word for word: `baz(69, true)`,
@@ -135,11 +135,16 @@ Classic counterpart.
 C0 and C1, then C2 with the spec's examples, then C4 (the encoder against
 solc), then C3, C5 and C6, and C7 at the end.
 
-## Decisions to make
+## Decisions
 
-- Whether `string` values are Lean `String`s (always valid UTF-8) or bytes
-  (any byte string, as calldata may hold).
-- Whether fixed-point types are in the first version: solc does not fully
-  support them yet, so the differential test may not be able to check them.
-- Which solc the differential test pins: the spec is v0.9.0's, so solc 0.9.0
-  if the flake can provide it.
+- `string` values are bytes, not Lean `String`s (C0): a decoder can then
+  return any byte sequence, valid UTF-8 or not, as calldata may hold;
+  `Value.ofString` builds one from a Lean string.
+- Fixed-point types are in `Ty` and `Value` (C0), as the integer `v × 10^N`.
+  Still open: whether the differential test can check them, since solc does
+  not fully support them yet.
+- `Ty` derives `BEq` but not `DecidableEq`, which Lean cannot derive for a
+  nested inductive (`tuple : List Ty → Ty`); a hand-written instance can
+  come when a proof needs it.
+- Still open: which solc the differential test pins (the spec is v0.9.0's, so
+  solc 0.9.0 if the flake can provide it).

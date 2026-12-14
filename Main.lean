@@ -1,5 +1,6 @@
 import AbiModel
 import AbiModel.Core.Test   -- the Core model's #guards (round trips, wires, enums, decStrict)
+import AbiModel.Classic.Test -- the Classic model's #guards (selectors, the spec's examples)
 import AbiTest          -- FFI keccak known answers (native #guards)
 
 open AbiModel AbiModel.Core

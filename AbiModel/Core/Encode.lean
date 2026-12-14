@@ -3,10 +3,6 @@ import AbiModel.Core.Sig
 
 namespace AbiModel.Core
 
-/-- A `Nat` offset, as a 256-bit word. In the std the offset is in bytes; here it
-    is in words (bytes = 32 × this). -/
-def natW (n : Nat) : Word := BitVec.ofNat 256 n
-
 /-- Padding words after an `inl` branch so both branches of a static sum fill the
     same `max(...)`-wide union. -/
 def padL (a b : Ty) : Nat := max (headWords a) (headWords b) - headWords a
